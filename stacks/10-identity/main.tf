@@ -1,11 +1,11 @@
 data "azuread_client_config" "current" {}
 data "azurerm_subscription" "current" {}
-data "azuread_user" "demo" { user_principal_name = local.demo_upn }
+data "azuread_user" "admin" { user_principal_name = local.admin_upn }
 
 locals {
   sub_scope = data.azurerm_subscription.current.id
   groups    = module.entra_groups.group_object_ids
-  demo_upn  = "demo.user@hakoucloud.onmicrosoft.com"
+  admin_upn = "karim.hakou@hakoucloud.onmicrosoft.com"
 }
 
 module "entra_groups" {
@@ -63,6 +63,11 @@ module "azure_rbac" {
 resource "azuread_group_member" "demo_readers" {
   group_object_id  = module.entra_groups.group_object_ids["SG-Azure-Readers"]
   member_object_id = data.azuread_user.demo.object_id
+}
+
+resource "azuread_group_member" "admin_admins" {
+  group_object_id  = module.entra_groups.group_object_ids["SG-Azure-Admins"]
+  member_object_id = data.azuread_user.admin.object_id
 }
 
 output "tenant_id" { value = data.azuread_client_config.current.tenant_id }
