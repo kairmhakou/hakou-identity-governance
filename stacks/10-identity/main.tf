@@ -1,10 +1,12 @@
 data "azuread_client_config" "current" {}
 data "azurerm_subscription" "current" {}
+data "azuread_user" "demo" { user_principal_name = local.demo_upn }
 data "azuread_user" "admin" { user_principal_name = local.admin_upn }
 
 locals {
   sub_scope = data.azurerm_subscription.current.id
   groups    = module.entra_groups.group_object_ids
+  demo_upn  = "demo.user@hakoucloud.onmicrosoft.com"
   admin_upn = "karim.hakou@hakoucloud.onmicrosoft.com"
 }
 
