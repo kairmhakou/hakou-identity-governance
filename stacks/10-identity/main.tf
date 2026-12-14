@@ -1,6 +1,11 @@
 data "azuread_client_config" "current" {}
 data "azurerm_subscription" "current" {}
 
+locals {
+  sub_scope = data.azurerm_subscription.current.id
+  groups    = module.entra_groups.group_object_ids
+}
+
 module "entra_groups" {
   source = "../../modules/entra-groups"
 
@@ -24,6 +29,33 @@ module "entra_groups" {
   }
 }
 
+
+module "azure_rbac" {
+  source = "../../modules/azure-rbac"
+  assignments = {
+    admins-owner = {
+      scope                = local.sub_scope
+      role_definition_name = "Owner"
+      principal_id         = local.groups["SG-Azure-Admins"]
+    }
+    contributors-contributor = {
+      scope                = local.sub_scope
+      role_definition_name = "Contributor"
+      principal_id         = local.groups["SG-Azure-Contributors"]
+    }
+    readers-reader = {
+      scope                = local.sub_scope
+      role_definition_name = "Reader"
+      principal_id         = local.groups["SG-Azure-Readers"]
+    }
+    billing-costreader = {
+      scope                = local.sub_scope
+      role_definition_name = "Cost Management Reader"
+      principal_id         = local.groups["SG-Billing-Readers"]
+    }
+    # SG-AKS-Admins: no standing assignment in Project 0 (reserved for the landing zone AKS spoke)
+  }
+}
 
 
 output "tenant_id" { value = data.azuread_client_config.current.tenant_id }
