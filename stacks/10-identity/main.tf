@@ -1,9 +1,11 @@
 data "azuread_client_config" "current" {}
 data "azurerm_subscription" "current" {}
+data "azuread_user" "demo" { user_principal_name = local.demo_upn }
 
 locals {
   sub_scope = data.azurerm_subscription.current.id
   groups    = module.entra_groups.group_object_ids
+  demo_upn  = "demo.user@hakoucloud.onmicrosoft.com"
 }
 
 module "entra_groups" {
@@ -58,6 +60,10 @@ module "azure_rbac" {
   }
 }
 
+resource "azuread_group_member" "demo_readers" {
+  group_object_id  = module.entra_groups.group_object_ids["SG-Azure-Readers"]
+  member_object_id = data.azuread_user.demo.object_id
+}
 
 output "tenant_id" { value = data.azuread_client_config.current.tenant_id }
 output "pipeline_identity" { value = data.azuread_client_config.current.object_id }
