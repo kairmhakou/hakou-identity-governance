@@ -32,7 +32,7 @@ module "entra_groups" {
 
 module "azure_rbac" {
   source = "../../modules/azure-rbac"
-  
+
   assigns = {
     admins-owner = {
       scope                = local.sub_scope
