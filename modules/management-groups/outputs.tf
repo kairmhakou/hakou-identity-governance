@@ -1,4 +1,7 @@
-output "group_object_ids" {
-  description = "Map of group display name to Entra object ID."
-  value       = { for k, g in azuread_group.this : k => g.object_id }
+output "ids" {
+  value = merge(
+    { (var.root_id) = azurerm_management_group.root.id },
+    { for k, mg in azurerm_management_group.level1 : k => mg.id },
+    { for k, mg in azurerm_management_group.level2 : k => mg.id },
+  )
 }

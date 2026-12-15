@@ -1,7 +1,10 @@
-variable "groups" {
-  description = "Map of Entra ID security groups to create."
-  type = map(object({
-    description        = string
-    assignable_to_role = optional(bool, false)
-  }))
+variable "root_id"           { type = string }
+variable "root_display_name" { type = string }
+
+variable "level1" {
+  type = map(string) # id => display name, children of the root
+}
+
+variable "level2" {
+  type = map(object({ display_name = string, parent = string }))
 }
