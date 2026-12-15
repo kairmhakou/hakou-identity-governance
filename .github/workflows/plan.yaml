@@ -11,15 +11,20 @@ permissions:
 
 jobs:
   plan:
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: [stacks/10-identity, stacks/20-governance]
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: stacks/10-identity
+        working-directory: ${{ matrix.stack }}
     env:
       ARM_USE_OIDC: "true"
       ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID_PLAN }}
       ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
       ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_plan_sp_object_id: ${{ vars.AZURE_PLAN_SP_OBJECT_ID }}
     steps:
       - uses: actions/checkout@v4
 
