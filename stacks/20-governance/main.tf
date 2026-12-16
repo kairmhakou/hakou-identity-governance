@@ -40,5 +40,10 @@ module "azure_rbac" {
       role_definition_name = "Reader"
       principal_id         = data.azuread_group.admins.object_id
     }
+    admins-mg-platform-contrib = {
+      scope                = module.mg.ids["mg-platform"]
+      role_definition_name = "Contributor"
+      principal_id         = data.azuread_group.admins.object_id
+    }
   }
 }
