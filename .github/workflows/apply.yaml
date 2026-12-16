@@ -5,8 +5,9 @@ on:
     branches: [main]
     paths:
       - "stacks/10-identity/**"
+      - "stacks/20-governance/**"
       - "modules/**"
-      - ".github/workflows/apply.yml"
+      - ".github/workflows/apply.yaml"
   workflow_dispatch:
 
 permissions:

@@ -3,7 +3,7 @@ name: plan
 on:
   pull_request:
     branches: [main]
-    paths: ["stacks/**", "modules/**", ".github/workflows/plan.yml"]
+    paths: ["stacks/**", "modules/**", ".github/workflows/plan.yaml"]
 
 permissions:
   id-token: write   # needed to request the OIDC token
