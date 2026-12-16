@@ -3,11 +3,8 @@ name: Terraform Apply (10-identity)
 on:
   push:
     branches: [main]
-    paths:
-      - "stacks/10-identity/**"
-      - "stacks/20-governance/**"
-      - "modules/**"
-      - ".github/workflows/apply.yaml"
+    paths: ["stacks/**", "modules/**", ".github/workflows/apply.yaml"]
+
   workflow_dispatch:
 
 permissions:
