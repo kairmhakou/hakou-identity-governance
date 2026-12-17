@@ -41,7 +41,7 @@ resource "azurerm_management_group_subscription_association" "platform" {
 
 import {
   to = azurerm_management_group_subscription_association.platform
-  id = "${module.mg.ids["mg-platform"]}/subscription/${data.azurerm_subscription.current.subscription_id}"
+  id = "${module.mg.ids["mg-platform"]}/subscriptions/${data.azurerm_subscription.current.subscription_id}"
 }
 
 module "azure_rbac" {
