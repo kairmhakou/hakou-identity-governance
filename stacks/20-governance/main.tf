@@ -1,5 +1,6 @@
 variable "plan_sp_object_id" { type = string }
 
+
 module "mg" {
   source            = "../../modules/management-groups"
   root_id           = "mg-hakou"
@@ -31,6 +32,17 @@ data "azuread_group" "admins" {
   security_enabled = true
 }
 
+data "azurerm_subscription" "current" {}
+
+resource "azurerm_management_group_subscription_association" "platform" {
+  management_group_id = module.mg.ids["mg-platform"]
+  subscription_id     = data.azurerm_subscription.current.id
+}
+
+import {
+  to = azurerm_management_group_subscription_association.platform
+  id = "${module.mg.ids["mg-platform"]}/subscriptions/${data.azurerm_subscription.current.subscription_id}"
+}
 
 module "azure_rbac" {
   source = "../../modules/azure-rbac"
