@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stack: [stacks/10-identity, stacks/20-governance]
+        stack: [stacks/10-identity, stacks/20-governance, stacks/30-observability]
     runs-on: ubuntu-latest
     environment: production
     defaults:
