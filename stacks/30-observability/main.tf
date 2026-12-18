@@ -14,7 +14,7 @@ resource "azurerm_resource_group" "observability" {
 }
 
 module "log_analytics" {
-  source = "../../modules/log-analytics"
+  source              = "../../modules/log-analytics"
   resource_group_name = azurerm_resource_group.observability.name
   location            = azurerm_resource_group.observability.location
   workspace_name      = "law-hakou-platform-01"
