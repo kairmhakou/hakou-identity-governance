@@ -1,4 +1,4 @@
-variable "root_id"           { type = string }
+variable "root_id" { type = string }
 variable "root_display_name" { type = string }
 
 variable "level1" {

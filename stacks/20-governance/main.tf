@@ -59,3 +59,14 @@ module "azure_rbac" {
     }
   }
 }
+
+#calling the policy-baseline module
+module "policy-baseline" {
+  source = "../../modules/policy-baseline"
+
+  management_group_id = module.mg.ids["mg-hakou"]
+  allowed_locations   = ["belgiumcentral", "westeurope"]
+  required_tags       = ["environment", "owner", "project"]
+  enforce             = false
+
+}
