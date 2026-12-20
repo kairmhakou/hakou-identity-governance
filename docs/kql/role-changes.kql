@@ -1,0 +1,10 @@
+// Role assignment changes (creates and deletes) in the last 30 days
+AzureActivity
+| where TimeGenerated > ago(30d)
+| where OperationNameValue in (
+    "Microsoft.Authorization/roleAssignments/write",
+    "Microsoft.Authorization/roleAssignments/delete"
+  )
+| where ActivityStatusValue in ("Success", "Succeeded", "Failed")
+| project TimeGenerated, Caller, OperationNameValue, ActivityStatusValue, ResourceGroup, _ResourceId
+| sort by TimeGenerated desc

@@ -1,5 +1,7 @@
 data "azurerm_subscription" "current" {}
 
+
+
 locals {
   location = "belgiumcentral" # switch to "westeurope" if your Phase 3 check showed NO
   common_tags = {
@@ -30,6 +32,70 @@ module "activity_log_diag" {
   name                       = "diag-sub-activity-to-law"
   target_resource_id         = data.azurerm_subscription.current.id
   log_analytics_workspace_id = module.log_analytics.id
+}
+
+#Phase4: point 3
+
+variable "alert_email" {
+  type = string
+}
+variable "breakglass_upns" {
+  type = set(string)
+}
+
+resource "azurerm_monitor_action_group" "security" {
+  name                = "ag-hakou-security"
+  resource_group_name = azurerm_resource_group.observability.name
+  short_name          = "hakousec"
+  tags                = local.common_tags
+  email_receiver {
+    name                    = "admin-email"
+    email_address           = var.alert_email
+    use_common_alert_schema = true
+  }
+}
+
+locals {
+  critical_operations = {
+    rbac-write  = { op = "Microsoft.Authorization/roleAssignments/write", desc = "Alert when an Azure RBAC role assignment is created" }
+    rbac-delete = { op = "Microsoft.Authorization/roleAssignments/delete", desc = "Alert when an Azure RBAC role assignment is deleted" }
+    lock-delete = { op = "Microsoft.Authorization/locks/delete", desc = "Alert when a resource lock is deleted" }
+  }
+}
+
+
+resource "azurerm_monitor_activity_log_alert" "critical_ops" {
+  for_each            = local.critical_operations
+  name                = "alert-${each.key}"
+  resource_group_name = azurerm_resource_group.observability.name
+  location            = "global"
+  scopes              = [data.azurerm_subscription.current.id]
+  description         = each.value.desc
+  tags                = local.common_tags
+  criteria {
+    category       = "Administrative"
+    operation_name = each.value.op
+  }
+  action {
+    action_group_id = azurerm_monitor_action_group.security.id
+  }
+}
+
+resource "azurerm_monitor_activity_log_alert" "breakglass" {
+  for_each            = var.breakglass_upns
+  name                = "alert-bg-${split("@", each.key)[0]}"
+  resource_group_name = azurerm_resource_group.observability.name
+  location            = "global"
+  scopes              = [data.azurerm_subscription.current.id]
+  description         = "Alert on any Azure control-plane action by ${each.key}"
+  tags                = local.common_tags
+  criteria {
+    category = "Administrative"
+    caller   = each.key
+  }
+  action {
+    action_group_id = azurerm_monitor_action_group.security.id
+  }
 }
 
 

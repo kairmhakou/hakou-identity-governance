@@ -25,6 +25,9 @@ jobs:
       ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
       ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       TF_VAR_plan_sp_object_id: ${{ vars.AZURE_PLAN_SP_OBJECT_ID }}
+      TF_VAR_alert_email: ${{ vars.ALERT_EMAIL }}
+      TF_VAR_breakglass_upns: ${{ vars.BREAKGLASS_UPNS }}
+    
     steps:
       - uses: actions/checkout@v4
 
