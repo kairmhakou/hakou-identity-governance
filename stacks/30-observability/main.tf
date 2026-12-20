@@ -40,7 +40,7 @@ variable "alert_email" {
   type = string
 }
 variable "breakglass_upns" {
-  type = string
+  type = set(string)
 }
 
 resource "azurerm_monitor_action_group" "security" {
