@@ -45,7 +45,9 @@ jobs:
         run: terraform validate
 
       - name: terraform plan
-        run: terraform plan -input=false -no-color | tee plan.txt
+        run: |
+          set -o pipefail
+          terraform plan -input=false -no-color | tee plan.txt
 
       - name: Plan summary
         if: always()

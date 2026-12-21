@@ -39,6 +39,7 @@ module "activity_log_diag" {
 variable "alert_email" {
   type = string
 }
+
 variable "breakglass_upns" {
   type = set(string)
 }
