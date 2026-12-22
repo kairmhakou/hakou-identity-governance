@@ -76,3 +76,22 @@ output "tenant_id" { value = data.azuread_client_config.current.tenant_id }
 output "pipeline_identity" { value = data.azuread_client_config.current.object_id }
 output "subscription_name" { value = data.azurerm_subscription.current.display_name }
 output "group_object_ids" { value = module.entra_groups.group_object_ids }
+
+
+#Phase 5 points 2 and 3
+
+variable "breakglass_upns" {
+  type = set(string)
+}
+
+
+data "azuread_user" "breakglass" {
+  for_each            = var.breakglass_upns
+  user_principal_name = each.value
+}
+
+module "conditional_access" {
+  source                = "../../modules/conditional-access"
+  breakglass_object_ids = [for u in data.azuread_user.breakglass : u.object_id]
+  state                 = "enabledForReportingButNotEnforced"
+}
