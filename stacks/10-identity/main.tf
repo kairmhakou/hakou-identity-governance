@@ -93,5 +93,5 @@ data "azuread_user" "breakglass" {
 module "conditional_access" {
   source                = "../../modules/conditional-access"
   breakglass_object_ids = [for u in data.azuread_user.breakglass : u.object_id]
-  state                 = "enabledForReportingButNotEnforced"
+  state                 = "enabled"
 }
