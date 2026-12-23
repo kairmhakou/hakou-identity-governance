@@ -63,7 +63,7 @@ module "azure_rbac" {
       }
       # SG-AKS-Admins: no standing assignment in Project 0 (reserved for the landing zone AKS spoke)
     }
-  }
+  )
 }
 
 resource "azuread_group_member" "demo_readers" {
