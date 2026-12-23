@@ -37,29 +37,33 @@ module "entra_groups" {
 module "azure_rbac" {
   source = "../../modules/azure-rbac"
 
-  assigns = {
-    admins-owner = {
-      scope                = local.sub_scope
-      role_definition_name = "Owner"
-      principal_id         = local.groups["SG-Azure-Admins"]
+  assigns = merge(
+    var.enable_pim ? {} : {
+      admins-owner = {
+        scope                = local.sub_scope
+        role_definition_name = "Owner"
+        principal_id         = local.groups["SG-Azure-Admins"]
+      }
+    },
+    {
+      contributors-contributor = {
+        scope                = local.sub_scope
+        role_definition_name = "Contributor"
+        principal_id         = local.groups["SG-Azure-Contributors"]
+      }
+      readers-reader = {
+        scope                = local.sub_scope
+        role_definition_name = "Reader"
+        principal_id         = local.groups["SG-Azure-Readers"]
+      }
+      billing-costreader = {
+        scope                = local.sub_scope
+        role_definition_name = "Cost Management Reader"
+        principal_id         = local.groups["SG-Billing-Readers"]
+      }
+      # SG-AKS-Admins: no standing assignment in Project 0 (reserved for the landing zone AKS spoke)
     }
-    contributors-contributor = {
-      scope                = local.sub_scope
-      role_definition_name = "Contributor"
-      principal_id         = local.groups["SG-Azure-Contributors"]
-    }
-    readers-reader = {
-      scope                = local.sub_scope
-      role_definition_name = "Reader"
-      principal_id         = local.groups["SG-Azure-Readers"]
-    }
-    billing-costreader = {
-      scope                = local.sub_scope
-      role_definition_name = "Cost Management Reader"
-      principal_id         = local.groups["SG-Billing-Readers"]
-    }
-    # SG-AKS-Admins: no standing assignment in Project 0 (reserved for the landing zone AKS spoke)
-  }
+  )
 }
 
 resource "azuread_group_member" "demo_readers" {
@@ -94,4 +98,22 @@ module "conditional_access" {
   source                = "../../modules/conditional-access"
   breakglass_object_ids = [for u in data.azuread_user.breakglass : u.object_id]
   state                 = "enabled"
+}
+
+
+#Phase 5 PIM
+
+variable "enable_pim" {
+  type    = bool
+  default = true
+}
+
+module "pim_admins_owner" {
+  count         = var.enable_pim ? 1 : 0
+  source        = "../../modules/pim"
+  scope         = local.sub_scope
+  role_name     = "Owner"
+  principal_id  = module.entra_groups.group_object_ids["SG-Azure-Admins"]
+  justification = "Phase 5 PIM: JIT Owner for SG-Azure-Admins"
+  duration_days = 30
 }
