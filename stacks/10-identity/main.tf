@@ -42,16 +42,10 @@ module "azure_rbac" {
       admins-owner = {
         scope                = local.sub_scope
         role_definition_name = "Owner"
-        principal_id         = module.entra_groups.group_object_ids["SG-Azure-Admins"]
-      }
-    }
-    ,
-    {
-      admins-owner = {
-        scope                = local.sub_scope
-        role_definition_name = "Owner"
         principal_id         = local.groups["SG-Azure-Admins"]
       }
+    },
+    {
       contributors-contributor = {
         scope                = local.sub_scope
         role_definition_name = "Contributor"
@@ -68,7 +62,8 @@ module "azure_rbac" {
         principal_id         = local.groups["SG-Billing-Readers"]
       }
       # SG-AKS-Admins: no standing assignment in Project 0 (reserved for the landing zone AKS spoke)
-  })
+    }
+  }
 }
 
 resource "azuread_group_member" "demo_readers" {
