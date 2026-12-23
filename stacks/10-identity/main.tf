@@ -108,12 +108,12 @@ variable "enable_pim" {
   default = true
 }
 
-module "pim_admins_owner" {
-  count         = var.enable_pim ? 1 : 0
-  source        = "../../modules/pim"
-  scope         = local.sub_scope
-  role_name     = "Owner"
-  principal_id  = module.entra_groups.group_object_ids["SG-Azure-Admins"]
-  justification = "Phase 5 PIM: JIT Owner for SG-Azure-Admins"
-  duration_days = 30
-}
+# module "pim_admins_owner" {
+#   count         = var.enable_pim ? 1 : 0
+#   source        = "../../modules/pim"
+#   scope         = local.sub_scope
+#   role_name     = "Owner"
+#   principal_id  = module.entra_groups.group_object_ids["SG-Azure-Admins"]
+#   justification = "Phase 5 PIM: JIT Owner for SG-Azure-Admins"
+#   duration_days = 30
+# }
