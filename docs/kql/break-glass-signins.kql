@@ -1,0 +1,20 @@
+// Break-glass interactive sign-ins (last 30 days)
+// Replace the UPN placeholders before running in the Logs blade. Do not commit real UPNs.
+// Any row is a planned drill or an emergency: investigate immediately.
+let breakglassUpns = dynamic(["<breakglass01-upn>", "<breakglass02-upn>"]);
+SigninLogs
+| where TimeGenerated > ago(30d)
+| where UserPrincipalName in (breakglassUpns)
+| project
+    TimeGenerated,
+    UserPrincipalName,
+    UserId,
+    AppDisplayName,
+    ClientAppUsed,
+    IPAddress,
+    Location,
+    AuthenticationRequirement,
+    ConditionalAccessStatus,
+    ResultType,
+    ResultDescription
+| sort by TimeGenerated desc

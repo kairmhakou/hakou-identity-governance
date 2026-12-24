@@ -1,7 +1,7 @@
 // Any Azure control-plane activity by break-glass accounts (30 days)
-// Note: Entra SigninLogs query will be added during the Phase 5 P2 trial.
+// Replace the UPN placeholders before running. Pair with break-glass-signins.kql for Entra sign-ins.
 AzureActivity
 | where TimeGenerated > ago(30d)
-| where Caller in ("<breakglass01-upn>")
+| where Caller in ("<breakglass01-upn>", "<breakglass02-upn>")
 | project TimeGenerated, Caller, OperationNameValue, ActivityStatusValue, ResourceGroup
 | sort by TimeGenerated desc

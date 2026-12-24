@@ -1,0 +1,23 @@
+// Failed interactive sign-ins and Conditional Access blocks (last 7 days)
+// Use this to verify CA001 (MFA for administrators) and CA002 (block legacy authentication).
+// Requires Entra SigninLogs streamed to this Log Analytics workspace (Phase 5 P2 trial).
+SigninLogs
+| where TimeGenerated > ago(7d)
+| where ResultType != "0" or ConditionalAccessStatus =~ "failure"
+| mv-apply CaPolicy = ConditionalAccessPolicies on (
+    where tostring(CaPolicy.result) in ("failure", "reportOnlyFailure")
+    | summarize FailedCaPolicies = make_set(tostring(CaPolicy.displayName))
+  )
+| project
+    TimeGenerated,
+    UserPrincipalName,
+    AppDisplayName,
+    ClientAppUsed,
+    AuthenticationRequirement,
+    ConditionalAccessStatus,
+    FailedCaPolicies,
+    ResultType,
+    ResultDescription,
+    IPAddress,
+    Location
+| sort by TimeGenerated desc
