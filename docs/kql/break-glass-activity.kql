@@ -2,6 +2,6 @@
 // Replace the UPN placeholders before running. Pair with break-glass-signins.kql for Entra sign-ins.
 AzureActivity
 | where TimeGenerated > ago(30d)
-| where Caller in ("<breakglass01-upn>", "<breakglass02-upn>")
+| where Caller in ("<breakglass01-upn>")
 | project TimeGenerated, Caller, OperationNameValue, ActivityStatusValue, ResourceGroup
 | sort by TimeGenerated desc
