@@ -103,3 +103,43 @@ resource "azurerm_monitor_activity_log_alert" "breakglass" {
 output "log_analytics_workspace_id" {
   value = module.log_analytics.id
 }
+
+
+#Phase 5.6
+
+#resource "azurerm_monitor_scheduled_query_rules_alert_v2" "breakglass_signin" {
+#  name                = "alert-breakglass-signin"
+#  resource_group_name = azurerm_resource_group.observability.name
+#  location            = azurerm_resource_group.observability.location
+
+#  evaluation_frequency = "PT15M"
+#  window_duration      = "PT15M"
+#  scopes               = [module.log_analytics.workspace_id]
+#  severity             = 0
+#  description          = "Triggers whenever a break-glass emergency account signs in to Entra ID."
+
+#  skip_query_validation = true
+
+#  criteria {
+#    query = <<-KQL
+#      SigninLogs
+#      | where UserPrincipalName in~ (${join(", ", [for u in var.breakglass_upns : "'${u}'"])})
+#      | project TimeGenerated, UserPrincipalName, AppDisplayName, IPAddress, Location, ResultType, ResultDescription
+#    KQL
+
+#    time_aggregation_method = "Count"
+#    threshold               = 0
+#    operator                = "GreaterThan"
+
+#    failing_periods {
+#      minimum_failing_periods_to_trigger_alert = 1
+#      number_of_evaluation_periods             = 1
+#    }
+#  }
+
+#  action {
+#    action_groups = [azurerm_monitor_action_group.security.id]
+#  }
+
+#  tags = local.tags
+#}
