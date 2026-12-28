@@ -94,18 +94,18 @@ data "azuread_user" "breakglass" {
   user_principal_name = each.value
 }
 
-module "conditional_access" {
-  source                = "../../modules/conditional-access"
-  breakglass_object_ids = [for u in data.azuread_user.breakglass : u.object_id]
-  state                 = "enabled"
-}
+#module "conditional_access" {
+#  source                = "../../modules/conditional-access"
+#  breakglass_object_ids = [for u in data.azuread_user.breakglass : u.object_id]
+#  state                 = "enabled"
+#}
 
 
 #Phase 5 PIM
 
 variable "enable_pim" {
   type    = bool
-  default = true
+  default = false
 }
 
 # module "pim_admins_owner" {
